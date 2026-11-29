@@ -584,20 +584,27 @@ namespace EAACtrl
 
         private bool IsAAVSOPeriodRow(DataGridViewRow row)
         {
-            if (row == null) return false;
-            var periodCell = row.Cells["Period"]?.Value;
-            var epochCell = row.Cells["_Epoch"]?.Value;
-            var catCell = row.Cells["Catalogue"]?.Value;
-            if (periodCell == null || epochCell == null || catCell == null) return false;
-
-            if (double.TryParse(periodCell.ToString(), out double period) && period > 0 &&
-                double.TryParse(epochCell.ToString(), out double epoch) && epoch > 0)
+            try
             {
-                string cat = catCell.ToString();
-                if (!string.IsNullOrEmpty(cat) && cat.IndexOf("AAVSO VSX", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (row == null) return false;
+                var periodCell = row.Cells["Period"]?.Value;
+                var epochCell = row.Cells["_Epoch"]?.Value;
+                var catCell = row.Cells["Catalogue"]?.Value;
+                if (periodCell == null || epochCell == null || catCell == null) return false;
+
+                if (double.TryParse(periodCell.ToString(), out double period) && period > 0 &&
+                    double.TryParse(epochCell.ToString(), out double epoch) && epoch > 0)
                 {
-                    return true;
+                    string cat = catCell.ToString();
+                    if (!string.IsNullOrEmpty(cat) && cat.IndexOf("AAVSO VSX", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
                 }
+            }
+            catch (Exception)
+            {
+                // Handle any exceptions that may occur during parsing
             }
 
             return false;
