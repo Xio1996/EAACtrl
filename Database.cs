@@ -439,6 +439,30 @@ namespace EAACtrl
             return dt;
         }
 
+        public DataTable WDS_ConeSearch(double CentreRA, double CentreDec, double Radius, double MagnitudeLimit)
+        {
+
+            DataTable dt = CreateTable();
+
+            NpgsqlConnection conn = new NpgsqlConnection(ConnectionString);
+
+            conn.Open();
+
+            string Query = "SELECT * FROM \"wds_precise\"";
+            Query += "WHERE ST_DWithin(geom, ST_SetSRID(ST_MakePoint(" + CentreRA.ToString() + "," + CentreDec.ToString() + "), 4326)," + Radius.ToString() + ") ";
+            Query += "AND \"max\" < " + MagnitudeLimit.ToString();
+            Query += ";";
+
+            var cmd = new NpgsqlCommand(Query, conn);
+            var reader = cmd.ExecuteReader();
+
+//            ProcessAAVSO_VSXObjects(ref reader, ref dt);
+
+            conn.Close();
+
+            return dt;
+        }
+
         public DataTable AAVSO_VSX_ConeSearch(double CentreRA, double CentreDec, double Radius, double MagnitudeLimit)
         {
 
